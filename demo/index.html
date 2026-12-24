@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift demo</title>
+<meta name="viewport" content="width=device-width">
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#0b0a0c;color:#f4f1ec;font:16px/1.5 system-ui,sans-serif;min-height:100vh;display:grid;align-content:center;justify-items:center;gap:22px;padding:16px 0}
+#set{width:min(100vw,calc((100vh - 270px)*16/9));min-width:min(100vw,480px);aspect-ratio:16/9;overflow:hidden;position:relative;background:#000}
+iframe{border:0;width:1920px;height:1080px;transform-origin:0 0;position:absolute;left:0;top:0}
+#row{display:flex;align-items:center;gap:26px}
+#pad{display:grid;grid-template-columns:64px 76px 64px;grid-template-rows:50px 76px 50px;gap:6px}
+button{font:inherit;color:inherit;background:#1d1b1f;border:0;border-radius:16px;cursor:pointer}
+button:active{background:#38343b}
+#ok{border-radius:50%;background:#f4f1ec;color:#0b0a0c}
+#back{height:52px;padding:0 20px}
+p{margin:0;padding:0 20px;text-align:center;color:#c9c4c0}
+</style>
+</head>
+<body>
+<div id="set"><iframe id="tv" src="/tv/index.html" title="The TV screen" allow="autoplay; encrypted-media"></iframe></div>
+<div id="row"><div id="pad">
+<span></span><button data-k="38" aria-label="Up">&#8593;</button><span></span>
+<button data-k="37" aria-label="Left">&#8592;</button><button data-k="13" id="ok">OK</button><button data-k="39" aria-label="Right">&#8594;</button>
+<span></span><button data-k="40" aria-label="Down">&#8595;</button><span></span>
+</div><button data-k="461" id="back">Back</button></div>
+<p>Use these buttons or your arrow keys, Return and Esc.</p>
+<script>
+{
+const tv=document.getElementById('tv'),set=document.getElementById('set');
+const fit=()=>{tv.style.transform='scale('+set.clientWidth/1920+')'};
+const ro=new ResizeObserver(fit);ro.observe(set);fit();
+const press=k=>tv.contentWindow.DRIFT&&tv.contentWindow.DRIFT.key(k);
+document.querySelectorAll('[data-k]').forEach(b=>b.addEventListener('click',()=>{press(+b.dataset.k);b.blur()}));
+addEventListener('keydown',e=>{const k={ArrowUp:38,ArrowDown:40,ArrowLeft:37,ArrowRight:39,Escape:461,Enter:13}[e.key];if(k){e.preventDefault();press(k)}});
+}
+</script>
+</body>
+</html>

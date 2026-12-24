@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drift</title>
+<meta name="viewport" content="width=1920">
+<link rel="stylesheet" href="drift.css">
+</head>
+<body>
+<video id="bg" muted playsinline preload="auto"></video>
+<div id="cover"></div>
+<div id="still"></div>
+<div id="shade"></div>
+<main id="home">
+  <section id="now"><div id="clock"><span id="time"></span><small id="ampm"></small></div>
+  <div id="line"><span id="date"></span><span id="wx"></span></div></section>
+  <nav id="apps" aria-label="Apps"></nav>
+  <section id="track" aria-label="Now playing"><img alt=""><div><h3></h3><p></p><div id="bar"><i></i></div><nav id="player" aria-label="Music controls"></nav></div></section>
+  <nav id="scene" aria-label="Background"></nav>
+</main>
+<section id="music">
+  <div id="song"><img alt=""><div><h2></h2><p></p></div></div>
+  <nav id="controls" aria-label="Playback"></nav>
+  <div id="lists"><nav id="list" aria-label="Playlists"></nav></div>
+</section>
+<p id="caption"></p>
+<div id="deep"></div>
+<div id="rest"></div>
+<div id="ask" hidden><h2></h2><p></p><nav></nav></div>
+<p id="note" role="status"></p>
+<script src="config.js"></script>
+<script src="my-settings.js"></script>
+<script src="scenes.js"></script>
+<script src="tv.js"></script>
+<script src="spotify-login.js"></script>
+<script src="spotify.js"></script>
+<script src="drift.js"></script>
+</body>
+</html>

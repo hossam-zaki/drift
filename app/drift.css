@@ -1,0 +1,84 @@
+@font-face{font-family:Albert;src:url(fonts/albert.woff2) format("woff2");font-weight:100 900}
+:root{--ink:#f4f1ec;--glow:#ff9a62}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:var(--ink);font-family:Albert,sans-serif;-webkit-font-smoothing:antialiased;cursor:default}
+#bg{position:absolute;left:0;top:0;width:1920px;height:1080px;object-fit:cover}
+#cover{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:1;transition:opacity .15s}
+#cover.off{opacity:0}
+/* Stands in for the video while music plays on the TV, which can only run one of them at a time. */
+#still{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;opacity:0;transition:opacity 1.6s}
+.still #still{opacity:1}
+#still img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 2.4s;animation:wander 100s ease-in-out infinite alternate}
+#still img.in{opacity:1}
+@keyframes wander{from{transform:translate(-50px,-20px) scale(1.07)}to{transform:translate(60px,30px) scale(1.17)}}
+/* Long untouched: a black screen and the small clock. */
+#deep{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 4s}
+.deep #deep{opacity:1}
+/* Text sits on shadow, never on glass: the TV plays video on its own layer, so a page can't blur it. */
+#shade{position:absolute;left:0;right:0;bottom:0;height:640px;background:linear-gradient(to top,rgba(0,0,0,.82),rgba(0,0,0,.55) 38%,rgba(0,0,0,.18) 74%,transparent);transition:opacity 1.2s}
+.black #shade{opacity:0}
+#home{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:opacity 1.2s}
+#now{position:absolute;left:112px;bottom:236px}
+#clock{font-weight:200;font-size:216px;line-height:.86;letter-spacing:-.045em;margin-left:-8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#ampm{font-size:44px;font-weight:300;letter-spacing:0;margin-left:22px;opacity:.75}
+#line{margin-top:34px;font-size:34px;font-weight:400;opacity:.9}
+#wx{margin-left:34px;opacity:.85}
+nav{display:flex}
+nav button{font:inherit;color:inherit;background:none;border:0;outline:0;white-space:nowrap;position:relative;cursor:pointer}
+#apps,#scene{position:absolute;left:112px;bottom:84px;transition:opacity .35s,transform .35s cubic-bezier(.2,.7,.2,1)}
+#apps button{font-size:46px;font-weight:500;letter-spacing:-.012em;padding:18px 0 22px;margin-right:78px;opacity:.6;transition:opacity .2s}
+#scene button{font-size:36px;font-weight:500;padding:18px 0 22px;margin-right:62px;opacity:.6;transition:opacity .2s}
+#scene button.gap{margin-left:44px}
+#scene button.on::before{content:"";position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+/* The focused name lights up in the scene's own colour, like something catching the light. */
+button::after{content:"";position:absolute;left:0;right:0;bottom:6px;height:5px;border-radius:3px;background:var(--glow);transform:scaleX(0);transform-origin:left;transition:transform .28s cubic-bezier(.2,.7,.2,1)}
+nav button.at{opacity:1!important}
+nav button.at::after{transform:scaleX(1)}
+body[data-row=apps] #scene{opacity:0;transform:translateY(26px);pointer-events:none}
+body[data-row=scene] #apps{opacity:0;transform:translateY(-26px);pointer-events:none}
+#caption{position:absolute;right:112px;top:76px;text-align:right;font-size:26px;line-height:1.45;opacity:0;transition:opacity 1.2s;text-shadow:0 0 14px rgba(0,0,0,.85),0 0 3px rgba(0,0,0,.6)}
+.black #caption{right:auto;left:112px;text-align:left}
+#caption b{font-weight:500;display:block;font-size:30px}
+#caption.show{opacity:.86}
+/* What is playing, on the home screen itself */
+#track{position:absolute;right:112px;bottom:236px;width:720px;display:flex;align-items:flex-end;opacity:0;pointer-events:none;transition:opacity .6s}
+#track.on{opacity:1;pointer-events:auto}
+#track>img{width:208px;height:208px;border-radius:8px;margin-right:36px;flex:none}
+#track>div{flex:1;min-width:0}
+#track h3{font-size:36px;font-weight:500;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#track p{font-size:28px;line-height:1.4;opacity:.8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#bar{height:4px;border-radius:2px;background:rgba(244,241,236,.24);margin-top:18px;overflow:hidden}
+#bar i{display:block;height:4px;width:100%;background:var(--ink);transform:scaleX(0);transform-origin:left}
+#player button{font-size:34px;font-weight:500;padding:16px 0 18px;margin-right:46px;opacity:.6;transition:opacity .2s}
+/* Spotify */
+#music{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;pointer-events:none;transition:opacity .35s;background:linear-gradient(to top,rgba(0,0,0,.86),rgba(0,0,0,.72) 62%,rgba(0,0,0,.3) 88%,transparent)}
+body[data-row=music] #music{opacity:1;pointer-events:auto}
+body[data-row=music] #home,body[data-row=music] #caption{opacity:0;pointer-events:none}
+body[data-row=music] #apps,body[data-row=music] #scene{pointer-events:none}
+#song{position:absolute;left:112px;bottom:560px;display:flex;align-items:flex-end}
+#song img{width:260px;height:260px;border-radius:8px;margin-right:48px;flex:none}
+#song img:not([src]),#track>img:not([src]){display:none}
+#song h2{font-size:84px;font-weight:300;letter-spacing:-.03em;line-height:1.08;max-width:1360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-bottom:6px}
+#song p{font-size:34px;opacity:.85;margin-top:10px;max-width:1360px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#controls{position:absolute;left:112px;bottom:432px}
+#controls button{font-size:36px;font-weight:500;padding:14px 0 20px;margin-right:62px;opacity:.6;transition:opacity .2s}
+#lists{position:absolute;left:96px;right:0;bottom:64px;overflow:hidden;padding:0 16px}
+#list{transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+#list button{flex:none;width:232px;margin-right:36px;padding:0 0 20px;text-align:left;font-size:28px;font-weight:500;opacity:.6;transition:opacity .2s}
+#list button img,#list button i{display:block;width:232px;height:232px;border-radius:8px;margin-bottom:16px;background:#26242a}
+#list button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.idle #home,.idle #shade{opacity:0}
+.idle #apps,.idle #scene{pointer-events:none}
+#rest{position:absolute;left:0;top:0;font-size:64px;font-weight:300;letter-spacing:-.02em;opacity:0;transition:opacity 1.6s;text-shadow:0 0 18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
+.idle #rest{opacity:.62}
+.deep #rest{opacity:.42}
+#rest small{display:block;font-size:28px;font-weight:400;letter-spacing:0;line-height:1.4;max-width:640px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+body[data-row=ask] #home,body[data-row=ask] #caption{opacity:0;transition:none}
+#ask{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.86);padding:330px 112px}
+#ask[hidden]{display:none}
+#ask h2{font-size:76px;font-weight:300;letter-spacing:-.025em}
+#ask p{font-size:34px;line-height:1.45;margin:26px 0 54px;max-width:1240px;opacity:.85}
+#ask button{font-size:46px;font-weight:500;padding:16px 0 22px;margin-right:78px;opacity:.6}
+#note{position:absolute;left:112px;top:76px;font-size:32px;opacity:0;transition:opacity .4s;text-shadow:0 0 14px #000}
+#note.show{opacity:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

@@ -1,0 +1,10 @@
+# Yours alone: your city, your Spotify key, and anything built with them
+my-settings.js
+spotify-login.js
+*.ipk
+# Too big for git: build.py downloads them
+app/media/moving.mp4
+app/media/drift.mp4
+*.part
+__pycache__/
+.DS_Store

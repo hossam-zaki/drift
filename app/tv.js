@@ -1,0 +1,50 @@
+/* The TV's side: opening apps and inputs, and coming back here when one closes. In a desktop browser it only pretends.
+   The calls and the helper service come from Free My TV (MIT, github.com/simbasjungles/free-my-tv). */
+var TV = (function () {
+  'use strict';
+  var real = typeof window.PalmServiceBridge !== 'undefined', held = [], SELF = 'tv.drift.home', KEY = 'drift.tvKey';
+
+  function luna(uri, params, done) {
+    if (!real) { if (done) setTimeout(function () { done(null); }, 0); return; }
+    var b = new window.PalmServiceBridge(), over = false;
+    held.push(b);                                   // a bridge is collected if nothing holds it until its reply
+    b.onservicecallback = function (m) {
+      if (over) return;
+      over = true;
+      held.splice(held.indexOf(b), 1);
+      var r = null;
+      try { r = JSON.parse(m); } catch (e) {}
+      if (done) done(r && r.returnValue !== false ? r : null);
+    };
+    b.call(uri, JSON.stringify(params || {}));
+  }
+  function key() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
+  /** The service keeps watching while this page sleeps, and after the TV has been off. */
+  function home(params, done) {
+    if (params.on && key()) params.clientKey = key();
+    luna('luna://' + SELF + '.service/returnHome', params, function (r) {
+      try {
+        if (r && r.clientKey) localStorage.setItem(KEY, r.clientKey);
+        if (r && r.refused) localStorage.removeItem(KEY);
+      } catch (e) {}
+      if (done) done(!!r && !r.refused);
+    });
+  }
+
+  return {
+    real: real,
+    /** Opens an app or input; done(ok). */
+    open: function (id, done) {
+      if (!real) { setTimeout(function () { done(true); }, 0); return; }
+      luna('luna://com.webos.applicationManager/launch', {id: id}, function (r) { done(!!r); });
+    },
+    /** Home, or closing an app, brings Drift up in place of LG's home screen. The TV asks to allow it once; done(ok). */
+    takeHome: function (on, done) { if (real) home({on: on}, done); else done(true); },
+    /** LG's own home screen, left alone until an app is opened from it. */
+    lgHome: function (taken, done) {
+      if (!real) { done(true); return; }
+      function show() { luna('luna://com.webos.applicationManager/launch', {id: 'com.webos.app.home'}, function (r) { done(!!r); }); }
+      if (taken) home({on: true, hold: true}, show); else show();
+    }
+  };
+})();
