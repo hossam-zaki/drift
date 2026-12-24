@@ -8,9 +8,10 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:var(-
 /* Stands in for the video while music plays on the TV, which can only run one of them at a time. */
 #still{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;opacity:0;transition:opacity 1.6s}
 .still #still{opacity:1}
-#still img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 2.4s;animation:wander 100s ease-in-out infinite alternate}
+#still img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 2.4s;animation:wander 66s cubic-bezier(.35,.3,.65,.7) infinite alternate}
+#still img.back{animation-direction:alternate-reverse}
 #still img.in{opacity:1}
-@keyframes wander{from{transform:translate(-50px,-20px) scale(1.07)}to{transform:translate(60px,30px) scale(1.17)}}
+@keyframes wander{from{transform:translate(-160px,-50px) scale(1.18)}to{transform:translate(180px,70px) scale(1.32)}}
 /* Long untouched: a black screen and the small clock. */
 #deep{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 4s}
 .deep #deep{opacity:1}

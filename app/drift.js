@@ -54,6 +54,7 @@
     if (!src) return;
     var img = document.createElement('img');
     img.alt = '';
+    if (at % 2) img.className = 'back';      // every other scene moves the other way
     img.onload = function () { if (box.getAttribute('data-src') === src) img.className += ' in'; };
     img.src = src;
     box.appendChild(img);
@@ -74,7 +75,7 @@
     if (document.hidden || body.classList.contains('deep')) return;
     if (playing) go(at); else load();
   }
-  setInterval(function () { if (still && !staying() && !body.classList.contains('deep') && Date.now() - stillSince > 180000) go(at + 1); }, 5000);
+  setInterval(function () { if (still && !staying() && !body.classList.contains('deep') && Date.now() - stillSince > 60000) go(at + 1); }, 5000);
   function describe() {
     var s = scenes()[at], c = $('caption');
     document.documentElement.style.setProperty('--glow', s.glow);
