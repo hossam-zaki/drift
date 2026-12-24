@@ -7,6 +7,7 @@ A calm, HDR home screen for LG OLED TVs. A clock, your apps, and a slow 4K sky. 
 - **Moving, Drifting or Black.** Thirteen 4K HDR10 scenes: night skies and sunsets filmed in Chile, slow pans across South African skies, or a plain black screen with only a clock.
 - **Home opens Drift.** Turn it on once, and the Home button, closing an app and switching on the TV all lead here. LG's own home screen shows for a moment first, and is always one button away.
 - **Spotify on the home screen.** Your playlists, what is playing, and pause under your thumb (needs Premium).
+- **Weather when it matters.** Beside the date: usually just what it's like outside, but "Rain at 4 PM", "Snow until 6 PM" or "Freezing by 9 PM" when that's coming in the next 12 hours. It isn't a source of weather warnings.
 - **Easy on an OLED.** Names fade after 25 seconds, the small clock moves every minute, and after 10 minutes untouched the picture goes black.
 - **Yours to change.** Plain HTML, CSS and JavaScript, with the apps and timings in one short file.
 

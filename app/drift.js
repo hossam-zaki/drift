@@ -128,17 +128,16 @@
     r.appendChild(s);
   }
   setInterval(tick, 1000);
-  var WX = {0: 'Clear', 1: 'Mostly clear', 2: 'Partly cloudy', 3: 'Overcast', 45: 'Fog', 48: 'Fog', 51: 'Drizzle', 53: 'Drizzle', 55: 'Drizzle', 56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain', 65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain', 71: 'Light snow', 73: 'Snow', 75: 'Heavy snow', 77: 'Snow', 80: 'Showers', 81: 'Showers', 82: 'Heavy showers', 85: 'Snow showers', 86: 'Snow showers', 95: 'Thunderstorms', 96: 'Thunderstorms', 99: 'Thunderstorms'};
+  var wxAt = 0;
   function weather() {
     var w = CONFIG.weather;
     if (CONFIG.sampleWeather) { $('wx').textContent = CONFIG.sampleWeather; return; }
     if (!w) return;
     var x = new XMLHttpRequest();
-    x.open('GET', 'https://api.open-meteo.com/v1/forecast?latitude=' + w.lat + '&longitude=' + w.lon + '&current=temperature_2m,weather_code&temperature_unit=' + w.unit);
+    x.open('GET', Weather.url(w));
     x.timeout = 10000;
-    x.onload = function () {
-      try { var c = JSON.parse(x.responseText).current; $('wx').textContent = Math.round(c.temperature_2m) + '\u00b0  ' + (WX[c.weather_code] || ''); } catch (e) {}
-    };
+    x.onload = function () { try { $('wx').textContent = Weather.words(JSON.parse(x.responseText), w.unit); wxAt = Date.now(); } catch (e) {} };
+    x.onloadend = function () { if (Date.now() - wxAt > 50 * 60000) $('wx').textContent = ''; };     // old weather is worse than none
     x.send();
   }
   setInterval(function () { if (!document.hidden) weather(); }, 15 * 60000);
