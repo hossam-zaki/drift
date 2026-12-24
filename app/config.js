@@ -12,5 +12,5 @@ var CONFIG = {
   // Weather, from open-meteo.com. setup.py asks for your city and keeps it in my-settings.js, which git ignores.
   weather: null,
   idle: 25,       // seconds before the names fade and only the picture and a small clock are left
-  sleep: 20       // minutes before the picture goes too, leaving a black screen and the small moving clock
+  sleep: 10       // minutes before the picture goes too, leaving a black screen and the small moving clock
 };
