@@ -40,6 +40,17 @@ var TV = (function () {
     },
     /** Home, or closing an app, brings Drift up in place of LG's home screen. The TV asks to allow it once; done(ok). */
     takeHome: function (on, done) { if (real) home({on: on}, done); else done(true); },
+    /** The apps on this TV, [{id, name}], or null. It asks to allow it if Home hasn't been turned on. */
+    apps: function (done) {
+      if (!real) { done([['Disney+', 'demo.disney'], ['Hulu', 'demo.hulu'], ['Max', 'demo.max'], ['Plex', 'demo.plex'], ['Twitch', 'demo.twitch'], ['Web Browser', 'demo.web']].map(function (a) { return {name: a[0], id: a[1]}; })); return; }
+      luna('luna://' + SELF + '.service/ssap', {uri: 'com.webos.applicationManager/listLaunchPoints', clientKey: key()}, function (r) {
+        try { if (r && r.clientKey) localStorage.setItem(KEY, r.clientKey); } catch (e) {}
+        var l = r && r.payload && r.payload.launchPoints;
+        done(l ? l.filter(function (a) { return a.id && a.title && a.id !== SELF; }).map(function (a) { return {id: a.id, name: a.title}; }).sort(function (a, b) { return a.name.localeCompare(b.name); }) : null);
+      });
+    },
+    /** A line over whatever is on screen. */
+    toast: function (text) { luna('luna://com.webos.notification/createToast', {sourceId: SELF, message: text}); },
     /** LG's own home screen, left alone until an app is opened from it. */
     lgHome: function (taken, done) {
       if (!real) { done(true); return; }

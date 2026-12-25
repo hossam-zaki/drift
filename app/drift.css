@@ -1,4 +1,5 @@
 @font-face{font-family:Albert;src:url(fonts/albert.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:ClassicClock;src:url(fonts/serif-clock.woff2) format("woff2")}
 :root{--ink:#f4f1ec;--glow:#ff9a62}
 *{box-sizing:border-box;margin:0;padding:0}
 html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:var(--ink);font-family:Albert,sans-serif;-webkit-font-smoothing:antialiased;cursor:default}
@@ -7,10 +8,12 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:var(-
 #cover.off{opacity:0}
 /* Stands in for the video while music plays on the TV, which can only run one of them at a time. */
 #still{position:absolute;left:0;top:0;width:1920px;height:1080px;overflow:hidden;background:#000;opacity:0;transition:opacity 1.6s}
-.still #still{opacity:1}
+.still #still,.pics #still{opacity:1}
 #still img{position:absolute;left:0;top:0;width:1920px;height:1080px;opacity:0;transition:opacity 2.4s;animation:wander 66s cubic-bezier(.35,.3,.65,.7) infinite alternate}
 #still img.back{animation-direction:alternate-reverse}
 #still img.in{opacity:1}
+#still img.art{animation-name:stroll}      /* gentler, so a painting is still a whole painting */
+@keyframes stroll{from{transform:translate(-44px,-24px) scale(1.06)}to{transform:translate(130px,60px) scale(1.2)}}
 @keyframes wander{from{transform:translate(-160px,-50px) scale(1.18)}to{transform:translate(180px,70px) scale(1.32)}}
 /* Long untouched: a black screen and the small clock. */
 #deep{position:absolute;left:0;top:0;right:0;bottom:0;background:#000;opacity:0;pointer-events:none;transition:opacity 4s}
@@ -20,7 +23,8 @@ html,body{width:1920px;height:1080px;overflow:hidden;background:#000;color:var(-
 .black #shade{opacity:0}
 #home{position:absolute;left:0;top:0;width:1920px;height:1080px;transition:opacity 1.2s}
 #now{position:absolute;left:112px;bottom:236px}
-#clock{font-weight:200;font-size:216px;line-height:.86;letter-spacing:-.045em;margin-left:-8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+#clock{white-space:nowrap;margin-left:-8px}
+#time{font-weight:200;font-size:216px;line-height:.86;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
 #ampm{font-size:44px;font-weight:300;letter-spacing:0;margin-left:22px;opacity:.75}
 #line{margin-top:34px;font-size:34px;font-weight:400;opacity:.9}
 #wx{margin-left:34px;opacity:.85}
@@ -68,12 +72,13 @@ body[data-row=music] #apps,body[data-row=music] #scene{pointer-events:none}
 #list button{flex:none;width:232px;margin-right:36px;padding:0 0 20px;text-align:left;font-size:28px;font-weight:500;opacity:.6;transition:opacity .2s}
 #list button img,#list button i{display:block;width:232px;height:232px;border-radius:8px;margin-bottom:16px;background:#26242a}
 #list button span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.idle #home,.idle #shade{opacity:0}
+.idle #home,.idle #shade,.idle #page{opacity:0}
 .idle #apps,.idle #scene{pointer-events:none}
 #rest{position:absolute;left:0;top:0;font-size:64px;font-weight:300;letter-spacing:-.02em;opacity:0;transition:opacity 1.6s;text-shadow:0 0 18px rgba(0,0,0,.6);font-variant-numeric:tabular-nums}
 .idle #rest{opacity:.62}
 .deep #rest{opacity:.42}
-#rest small{display:block;font-size:28px;font-weight:400;letter-spacing:0;line-height:1.4;max-width:640px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#rest b{display:block;font-weight:inherit}
+#rest small{display:block;-webkit-text-stroke:0;color:var(--ink);font-family:Albert;font-size:28px;font-weight:400;letter-spacing:0;line-height:1.4;max-width:640px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 body[data-row=ask] #home,body[data-row=ask] #caption{opacity:0;transition:none}
 #ask{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.86);padding:330px 112px}
 #ask[hidden]{display:none}
@@ -82,4 +87,65 @@ body[data-row=ask] #home,body[data-row=ask] #caption{opacity:0;transition:none}
 #ask button{font-size:46px;font-weight:500;padding:16px 0 22px;margin-right:78px;opacity:.6}
 #note{position:absolute;left:112px;top:76px;font-size:32px;opacity:0;transition:opacity .4s;text-shadow:0 0 14px #000}
 #note.show{opacity:1}
+/* Clock styles */
+body[data-clock=bold] #home #time,body[data-clock=bold] #page #pclock,body[data-clock=bold] #np #nptime,body[data-clock=bold] #rest b{font-weight:700;letter-spacing:-.055em}
+body[data-clock=classic] #home #time,body[data-clock=classic] #page #pclock,body[data-clock=classic] #np #nptime,body[data-clock=classic] #rest b{font-family:ClassicClock,Albert;font-weight:400;letter-spacing:-.02em}
+body[data-clock=outline] #home #time,body[data-clock=outline] #page #pclock,body[data-clock=outline] #np #nptime{font-weight:700;letter-spacing:-.03em;color:transparent;-webkit-text-stroke:3px var(--ink)}
+body[data-clock=outline] #rest b,body[data-clock=outline] #np #nptime{font-weight:700;letter-spacing:0;color:transparent;text-shadow:none;-webkit-text-stroke:1.5px var(--ink)}
+#timer{font-size:48px;font-weight:400;font-variant-numeric:tabular-nums;color:var(--glow);margin-bottom:26px}
+#timer:empty{display:none}
+#apps{transition:opacity .35s,transform .35s cubic-bezier(.2,.7,.2,1),left .35s cubic-bezier(.2,.7,.2,1)}
+#apps.tight button{font-size:42px;margin-right:56px}
+/* Settings, and the lists that open from it */
+#page{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.8);opacity:0;pointer-events:none;transition:opacity .35s}
+body[data-row=page] #page{opacity:1;pointer-events:auto}
+body[data-row=page] #home,body[data-row=page] #caption{opacity:0;pointer-events:none}
+body[data-row=page] #apps,body[data-row=page] #scene,body[data-row=page] #track{pointer-events:none}
+#page h2{position:absolute;left:112px;top:72px;font-size:76px;font-weight:300;letter-spacing:-.025em}
+#pclock{position:absolute;right:112px;top:66px;font-size:96px;line-height:1;font-weight:200;letter-spacing:-.045em;font-variant-numeric:tabular-nums;display:none}
+#page.settings #pclock{display:block}
+#view{position:absolute;left:96px;right:0;top:200px;bottom:44px;overflow:hidden}
+#rows{position:relative;padding:0 16px;transition:transform .3s cubic-bezier(.2,.7,.2,1)}
+.line{display:flex;align-items:center;height:74px;font-size:34px}
+.group{width:290px;flex:none;font-weight:500;opacity:.55}
+.label{width:430px;flex:none;opacity:.75;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding-right:30px;transition:opacity .2s}
+.line.here .label{opacity:1}
+.line button{font-size:34px;font-weight:500;padding:13px 0 15px;margin-right:52px;opacity:.5;transition:opacity .2s}
+.line button.on{opacity:.95}
+.line button.on::before{content:"";position:absolute;left:50%;top:1px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:var(--ink)}
+.line button::after{bottom:3px;height:4px}
+#page.settings #view{top:188px;bottom:30px}
+#page.settings .line{height:66px}
+#page.settings .line button{padding:11px 0 14px}
+#page:not(.settings) .group{display:none}
+#page:not(.settings) .label{width:560px}
+.act button{font-size:38px;max-width:1660px;overflow:hidden;text-overflow:ellipsis}
+.act button small{font-size:28px;font-weight:400;opacity:.75;margin-left:26px}
+/* Resting while a song plays */
+#np{position:absolute;left:0;top:0;width:1920px;height:1080px;background:rgba(0,0,0,.5);opacity:0;pointer-events:none;transition:opacity 1.6s}
+.idle.np #np{opacity:1}
+.idle.np #rest,.idle.deep #np{opacity:0}
+.idle.np.deep #rest{opacity:.42}
+#npbox{position:absolute;left:0;top:0;display:flex;align-items:center;width:1140px;transition:opacity .8s}
+#npbox.away{opacity:0}
+#npbox img{width:400px;height:400px;border-radius:10px;margin-right:56px;flex:none}
+#npbox img:not([src]){display:none}
+#npbox>div{min-width:0;flex:1}
+#nptime{font-size:44px;font-weight:300;opacity:.7;margin-bottom:22px;font-variant-numeric:tabular-nums}
+#npbox h3{font-size:62px;font-weight:400;letter-spacing:-.02em;line-height:1.12;max-height:210px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+#npbox p{font-size:34px;line-height:1.35;opacity:.8;margin-top:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* Apps as a list down the left, with the clock above it. Six show at once; a fade at an edge means there are more. */
+.list #now{top:150px;bottom:auto}
+.list #apps{display:block;width:760px;height:468px;overflow:hidden}
+.list #apps button{display:block;font-size:44px;line-height:52px;height:78px;padding:10px 0 16px;margin:0}
+.list #apps.below{-webkit-mask-image:linear-gradient(to top,rgba(0,0,0,.25),#000 90px)}
+.list #apps.above{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 90px)}
+.list #apps.above.below{-webkit-mask-image:linear-gradient(to bottom,rgba(0,0,0,.25),#000 90px,#000 378px,rgba(0,0,0,.25))}
+.list #track{bottom:84px}
+.list #shade,.list.pics #shade{height:1080px;background:linear-gradient(to right,rgba(0,0,0,.76),rgba(0,0,0,.5) 34%,transparent 66%),linear-gradient(to top,rgba(0,0,0,.66),transparent 42%)}
+/* Paintings can be bright, which is hard on the words and on the screen */
+.pics #still img.art.in{opacity:.84}
+.pics #home,.pics #rest{text-shadow:0 0 22px rgba(0,0,0,.7),0 0 4px rgba(0,0,0,.45)}
+.pics #caption{text-shadow:0 0 16px #000,0 0 5px rgba(0,0,0,.9)}
+.pics #shade{height:820px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important}}

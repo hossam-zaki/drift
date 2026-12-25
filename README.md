@@ -1,22 +1,25 @@
 # Drift
 
-A calm, HDR home screen for LG OLED TVs. A clock, your apps, and a slow 4K sky. No ads, no rows of suggestions, no root.
+A calm, HDR home screen for LG OLED TVs. A clock, your apps, and a slow 4K sky, a painting, or deep space. No ads, no rows of suggestions, no root.
 
 ![Drift's home screen: a clock and a row of app names over a sunrise at sea](docs/home.jpg)
 
-- **Moving, Drifting or Black.** Thirteen 4K HDR10 scenes: night skies and sunsets filmed in Chile, slow pans across South African skies, or a plain black screen with only a clock.
-- **Home opens Drift.** Turn it on once, and the Home button, closing an app and switching on the TV all lead here. LG's own home screen shows for a moment first, and is always one button away.
-- **Spotify on the home screen.** Your playlists, what is playing, and pause under your thumb (needs Premium).
+- **Motion, Skies, Space, Art or Black.** Thirteen 4K HDR10 scenes (night skies and sunsets filmed in Chile, slow pans across South African skies), 13 space photos and 30 famous paintings that drift slowly, or a plain black screen. Mix any of them and they take turns.
+- **Settings on the TV.** Press Down to choose backgrounds, clock style, timings, and which apps show, in what order, as a row or a list.
+- **Home opens Drift.** Turn it on once, and the Home button, closing an app and switching on the TV all lead here. LG's own home screen shows for a moment first, and you can still open it from Drift.
+- **Spotify on the home screen.** Your playlists, what is playing, what's up next, and pause under your thumb (needs Premium). The highlight takes its color from the album cover, a Now Playing screen appears while you rest, and one playlist can sit beside your apps.
+- **A kitchen timer.** The countdown sits by the clock, and it chimes at the end.
 - **Weather when it matters.** Beside the date: usually just what it's like outside, but "Rain at 4 PM", "Snow until 6 PM" or "Freezing by 9 PM" when that's coming in the next 12 hours. It isn't a source of weather warnings.
-- **Easy on an OLED.** Names fade after 25 seconds, the small clock moves every minute, and after 10 minutes untouched the picture goes black.
-- **Yours to change.** Plain HTML, CSS and JavaScript, with the apps and timings in one short file.
+- **Easy on an OLED.** Names fade after 25 seconds, the small clock moves every minute, and after 10 minutes untouched the picture goes black. Both times can be changed in Settings.
+- **Yours to change.** Plain HTML, CSS and JavaScript, with no build tools beyond Python.
 
 | | |
 |---|---|
 | ![The music player beside the clock](docs/player.jpg) | ![Choosing a playlist](docs/playlists.jpg) |
-| ![The background options](docs/backgrounds.jpg) | ![Resting: only the picture and a small clock](docs/resting.jpg) |
+| ![The settings page](docs/settings.jpg) | ![Apps as a list, over the Pillars of Creation](docs/list.jpg) |
+| ![The Now Playing screen](docs/now-playing.jpg) | ![Resting: only the picture and a small clock](docs/resting.jpg) |
 
-The screenshots are ordinary (SDR) pictures with sample music. On the TV the scenes are HDR. Pictured: ALMA (ESO/NAOJ/NRAO)/C. Malin, ESO/B. Tafreshi and Poly Haven.
+The screenshots are ordinary (SDR) pictures with sample music. On the TV the video scenes are HDR. Pictured: ALMA (ESO/NAOJ/NRAO)/C. Malin, ESO/B. Tafreshi, Poly Haven, *Wheat Field with Cypresses* by Van Gogh (The Met), and the Pillars of Creation (NASA, ESA, CSA, STScI; J. DePasquale, A. Koekemoer, A. Pagan (STScI)).
 
 ## Will it work on my TV?
 
@@ -45,7 +48,7 @@ Setup asks which city you want weather for, offers to connect your own Spotify, 
 
 Your answers stay on your computer and your TV. Git ignores the files they are kept in.
 
-**Make it your home screen.** In Drift, press Down, choose **Home opens LG** so it reads **Home opens Drift**, and choose Allow if the TV asks. Switch it back before you uninstall Drift.
+**Make it your home screen.** In Drift, press Down, open **Settings**, set **Home button opens** to **Drift**, and choose Allow if the TV asks. Switch it back before you uninstall Drift.
 
 ## Keep it installed
 
@@ -61,7 +64,8 @@ python3 renew.py 192.168.1.50
 |---|---|
 | Left, Right, OK | Open an app. The console asks for its HDMI port once |
 | Up | The music player while there is a song, otherwise clears the screen |
-| Down | Backgrounds, the Home button setting, and LG's own home screen |
+| Down | Settings, Next scene, Timer, and LG's own home screen |
+| In the list layout | Up and Down go through the apps, Left opens Settings, Right goes to the player |
 | Back | One step back, then clears the screen |
 | Anything, while resting | Brings the names back. If music is playing, Pause is ready under OK |
 
@@ -82,7 +86,8 @@ Good to know:
 ## Change it
 
 - **City or Spotify:** `python3 setup.py`
-- **Apps and timings:** edit [`app/config.js`](app/config.js), then:
+- **Backgrounds, clock, timings and apps:** Settings, on the TV
+- **The apps and timings Drift starts with:** edit [`app/config.js`](app/config.js), then:
 
 ```bash
 python3 build.py
@@ -107,12 +112,13 @@ What leaves your TV: requests to Spotify if you connect it, and to [open-meteo.c
 
 - **[Free My TV](https://github.com/simbasjungles/free-my-tv)** (MIT): the packager, installer, renewal script and TV service come from it. The Home button service is danieldietzler's [pull request 652](https://github.com/simbasjungles/free-my-tv/pull/652). If you want films, series and picks on your home screen, use Free My TV.
 - **[CleanFrame](https://github.com/nthnclrk/CleanFrame)**: the inspiration.
-- **Moving scenes:** ESO/B. Tafreshi and ALMA (ESO/NAOJ/NRAO)/C. Malin, from [eso.org](https://www.eso.org/public/videos/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: converted to HDR10, slowed slightly, trimmed, with fades added.
-- **Drifting scenes:** made from [Poly Haven](https://polyhaven.com) skies by Greg Zaal, Jarod Guest and Rico Cilliers, CC0.
-- **Typeface:** Albert Sans, SIL Open Font License.
+- **Motion:** ESO/B. Tafreshi and ALMA (ESO/NAOJ/NRAO)/C. Malin, from [eso.org](https://www.eso.org/public/videos/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: converted to HDR10, slowed slightly, trimmed, with fades added.
+- **Space and Art:** ESA/Webb, ESO and NASA; the Art Institute of Chicago, the Cleveland Museum of Art and The Met. Cropped and resized. Every picture, its credit and its source is in [PICTURES.md](PICTURES.md).
+- **Skies:** made from [Poly Haven](https://polyhaven.com) skies by Greg Zaal, Jarod Guest and Rico Cilliers, CC0.
+- **Typefaces:** Albert Sans, and Instrument Serif for the Classic clock, SIL Open Font License.
 
 Built with [Claude Code](https://claude.com/claude-code).
 
 ## License
 
-[MIT](LICENSE) for the code. The scenes keep their own licenses, above. Not affiliated with LG, Spotify, or any app named here.
+[MIT](LICENSE) for the code. The scenes and pictures keep their own licenses, above. Not affiliated with LG, Spotify, or any app named here.

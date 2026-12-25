@@ -8,7 +8,8 @@ var Music = (function () {
   var changed = function () {}, access = '', until = 0, refreshing = null, broken = false, waitUntil = 0;
   var player = null, here = '', started = false, timer = null;
   // `at` is where the song was at the moment `seen`.
-  var now = {title: '', artist: '', art: '', playing: false, shuffle: false, device: '', deviceId: '', at: 0, length: 0, seen: 0};
+  var now = {title: '', artist: '', art: '', playing: false, shuffle: false, device: '', deviceId: '', at: 0, length: 0, seen: 0, context: null};
+  var liked = null;       // the songs Liked Songs was started with: it has no address of its own to go back to
   var lists = null;
 
   // MARK: Signing in. Spotify may swap the refresh token each time, so the newest one is kept on the TV.
@@ -69,13 +70,16 @@ var Music = (function () {
     clearTimeout(timer);
     if (sample || !login || document.hidden) return;
     api('GET', '/me/player').then(function (s) {
+      // While a song plays here, Spotify can answer without naming it, for ten seconds or more. This player knows better.
+      if (heard && (!s || !s.device || !s.item || (s.device.id !== here && Date.now() - heard < 4000))) return;
       if (s && s.device) {
         show(s.item);
-        now.at = s.progress_ms || 0; now.length = (s.item && s.item.duration_ms) || 0; now.seen = Date.now(); now.playing = s.is_playing; now.shuffle = s.shuffle_state; now.device = s.device.name; now.deviceId = s.device.id;
+        now.at = s.progress_ms || 0; now.length = (s.item && s.item.duration_ms) || 0; now.seen = Date.now(); now.playing = s.is_playing; now.shuffle = s.shuffle_state; now.device = s.device.name; now.deviceId = s.device.id; now.context = s.context && s.context.uri || null;
       } else { now.playing = false; now.device = ''; now.deviceId = ''; }
       changed();
     }).catch(function () {}).then(function () { clearTimeout(timer); timer = setTimeout(poll, now.playing ? 5000 : 20000); });
   }
+  var heard = 0;       // when this screen's own player last said it was playing; 0 once it says otherwise
   function soon() { clearTimeout(timer); timer = setTimeout(poll, 900); }
 
   // MARK: This screen as the speaker
@@ -85,11 +89,13 @@ var Music = (function () {
     window.onSpotifyWebPlaybackSDKReady = function () {
       player = new window.Spotify.Player({name: 'Drift', volume: 0.8, getOAuthToken: function (give) { token().then(give, function () {}); }});
       player.addListener('ready', function (d) { here = d.device_id; changed(); });
-      player.addListener('not_ready', function () { here = ''; changed(); });
+      player.addListener('not_ready', function () { here = ''; heard = 0; changed(); });
       player.addListener('player_state_changed', function (s) {
-        if (!s) return;
+        if (!s) { heard = 0; soon(); return; }      // the music has moved to another device
         show(s.track_window.current_track);
         now.at = s.position; now.length = s.duration; now.seen = Date.now(); now.playing = !s.paused; now.shuffle = s.shuffle; now.device = 'Drift'; now.deviceId = here;
+        heard = s.paused ? 0 : Date.now();
+        if (s.context && s.context.uri) now.context = s.context.uri;
         changed();
       });
       ['initialization_error', 'authentication_error', 'account_error'].forEach(function (e) {
@@ -124,12 +130,12 @@ var Music = (function () {
 
     /** [{name, art, play}], Liked Songs first; kept for the evening. */
     lists: function () {
-      if (sample) return Promise.resolve(SAMPLE.map(function (s, i) { return {name: s[0], art: sampleArt(s), sample: i}; }));
+      if (sample) return Promise.resolve(SAMPLE.map(function (s, i) { return {key: 's' + i, name: s[0], art: sampleArt(s), sample: i}; }));
       if (lists) return Promise.resolve(lists);
       return Promise.all([api('GET', '/me/tracks?limit=50').catch(function (e) { if (e.message === 'login') throw e; return null; }), api('GET', '/me/playlists?limit=30')]).then(function (r) {
         var out = [], liked = r[0] && r[0].items ? r[0].items.filter(function (i) { return i.track; }) : [];
-        if (liked.length) out.push({name: 'Liked Songs', art: picture(liked[0].track.album.images), body: {uris: liked.map(function (i) { return i.track.uri; })}});
-        ((r[1] && r[1].items) || []).forEach(function (p) { if (p) out.push({name: p.name, art: picture(p.images), body: {context_uri: p.uri}}); });
+        if (liked.length) out.push({key: 'liked', name: 'Liked Songs', art: picture(liked[0].track.album.images), body: {uris: liked.map(function (i) { return i.track.uri; })}});
+        ((r[1] && r[1].items) || []).forEach(function (p) { if (p) out.push({key: p.uri, name: p.name, art: picture(p.images), body: {context_uri: p.uri}}); });
         return (lists = out);
       });
     },
@@ -142,6 +148,7 @@ var Music = (function () {
         changed();
         return Promise.resolve();
       }
+      liked = list.key === 'liked' ? list.body.uris : null;
       if (player && player.activateElement) player.activateElement();
       var to = target || now.deviceId || here;
       if (!to) return Promise.reject(new Error('device'));
@@ -169,6 +176,21 @@ var Music = (function () {
       return api('PUT', '/me/player/shuffle?state=' + on).then(function () { now.shuffle = on; changed(); soon(); });
     },
 
+    /** What plays after this song: [{title, artist, uri}]. */
+    queue: function () {
+      if (sample) return Promise.resolve([1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return {title: 'Song ' + n + ' in the queue', artist: 'Sample artist', uri: ''}; }));
+      return api('GET', '/me/player/queue').then(function (r) {
+        return ((r && r.queue) || []).slice(0, 20).map(function (t) { return {title: t.name, artist: (t.artists || []).map(function (a) { return a.name; }).join(', ') || (t.show && t.show.name) || '', uri: t.uri}; });
+      });
+    },
+    /** Straight to the i-th of those. Spotify can only start a list at a song or skip one at a time, so skipping is the fallback. */
+    jump: function (i, song) {
+      if (sample) { now.title = song.title; now.artist = song.artist; now.at = 0; now.seen = Date.now(); now.playing = true; changed(); return Promise.resolve(); }
+      function skip(n) { return api('POST', '/me/player/next').then(function () { if (n > 0) return pause(350).then(function () { return skip(n - 1); }); }); }
+      var from = liked && liked.indexOf(song.uri) >= 0 ? {uris: liked, offset: {uri: song.uri}} : now.context && /:(playlist|album):/.test(now.context) ? {context_uri: now.context, offset: {uri: song.uri}} : null;
+      return (from ? api('PUT', '/me/player/play' + choose(now.deviceId || here), from).catch(function (e) { if (e.message !== 'refused') throw e; return skip(i); }) : skip(i)).then(soon);
+    },
+
     /** [{id, name}]: this screen first when it can play. */
     devices: function () {
       if (sample) return Promise.resolve([{id: '1', name: 'Drift'}, {id: '2', name: 'Phone'}, {id: '3', name: 'Kitchen speaker'}]);
@@ -183,7 +205,7 @@ var Music = (function () {
       return api('PUT', '/me/player', {device_ids: [d.id], play: now.playing}).then(function () { now.device = d.name; now.deviceId = d.id; changed(); soon(); });
     },
     /** Another app is taking the TV's sound. Music on a phone or speaker carries on. */
-    leave: function () { clearTimeout(timer); if (player && here && now.deviceId === here) { player.pause(); now.playing = false; } },
+    leave: function () { clearTimeout(timer); if (player && here && now.deviceId === here) { player.pause(); now.playing = false; heard = 0; } },
     /** How far into the song it is, in milliseconds. */
     place: function () { return Math.min(now.length, now.at + (now.playing ? Date.now() - now.seen : 0)); },
     /** Is the sound coming out of this screen? */
