@@ -5,7 +5,7 @@
 
   // MARK: Remembered choices
   var saved = {mode: 'moving', hold: false, port: 0, home: false, scene: {},
-    nowplaying: true, match: true, list: null, clock: 'thin', h24: false, idle: CONFIG.idle, sleep: CONFIG.sleep, apps: null, layout: 'row', start: 'first', last: '', timer: 0};
+    nowplaying: true, match: true, list: null, clock: 'thin', h24: false, idle: CONFIG.idle, sleep: CONFIG.sleep, apps: null, layout: 'row', start: 'first', last: '', timer: 0, saver: false};
   try { var s = JSON.parse(localStorage.getItem('drift') || '{}'); for (var k in s) saved[k] = s[k]; delete saved.back; } catch (e) {}
   if (!SCENES[saved.mode]) saved.mode = 'moving';
   saved.mix = (saved.mix || []).filter(function (m) { return SCENES[m]; });      // the backgrounds taking turns; mode is the one showing
@@ -34,6 +34,7 @@
     save(); load();
   }
   function load() {
+    if (arriving) return;      // first find out whether an app is waiting underneath
     var m = SCENES[saved.mode];
     body.classList.toggle('black', saved.mode === 'black');
     body.classList.toggle('pics', pictures());
@@ -89,7 +90,7 @@
     setTimeout(function () { if (!still && !pictures()) { $('still').innerHTML = ''; $('still').removeAttribute('data-src'); } }, 2000);
   }
   function musicOrVideo() {
-    if (document.hidden) return;
+    if (document.hidden || guest) return;
     if (Music.onTV()) {
       clearTimeout(stillTimer); stillTimer = null;
       if (still) return;
@@ -134,9 +135,33 @@
   function release() { Music.leave(); still = false; clearTimeout(stillTimer); stillTimer = null; body.classList.remove('still'); letGo(); }
   function letGo() { if (playing && !seeking) resume = video.currentTime; cover.className = ''; playing = ''; video.pause(); video.removeAttribute('src'); video.load(); }
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) release();
-    else { if (row === 'apps') focus.apps = startAt(); draw(); load(); wake(); tick(); ring(); Music.poll(); weather(); }
+    if (document.hidden) { guest = null; release(); }
+    else { if (row === 'apps') focus.apps = startAt(); draw(); arrive(); tick(); ring(); Music.poll(); weather(); }
   });
+
+  // MARK: As the screensaver of another app. Only stills and the clock: a video would take the decoder from the app
+  // waiting underneath, and show the TV's HDR logo. The first press goes back to the app.
+  var guest = null, arriving = false;
+  function arrive() {
+    if (!saved.saver || !saved.home) { load(); wake(); return; }
+    arriving = true;
+    stillSince = Date.now();
+    TV.guest(function (app) {
+      arriving = false;
+      if (document.hidden) return;
+      guest = app;
+      if (app) { lastX = -1; still = true; body.classList.add('still'); }
+      load(); wake();
+      if (app) rest();
+    });
+  }
+  function leaveGuest() {
+    if (!guest) return false;
+    var app = guest;
+    guest = null;
+    TV.open(app, function (ok) { if (!ok) { endStill(); wake(); } });
+    return true;
+  }
 
   // MARK: Clock, date, weather
   var CLOCKS = [['thin', 'Thin'], ['bold', 'Bold'], ['classic', 'Classic'], ['outline', 'Outline']];
@@ -426,7 +451,7 @@
         {label: 'Layout', choices: choice('layout', [['row', 'Row'], ['list', 'List']])},
         {label: 'Start on', choices: choice('start', [['first', 'First app'], ['last', 'Last app used']])},
         {group: 'TV', label: 'Home button opens', choices: [{t: 'Drift', on: saved.home, go: function () { if (!saved.home) toggleHome(); }}, {t: 'LG home', on: !saved.home, go: function () { if (saved.home) toggleHome(); }}]}
-      ].concat(saved.input || mayInput ? [{label: 'Show as an input', choices: [{t: 'On', on: !!saved.input, go: function () { setInput(true); }}, {t: 'Off', on: !saved.input, go: function () { setInput(false); }}]}] : []);
+      ].concat(saved.home ? [{label: 'Screensaver in apps', choices: [{t: 'Drift', on: saved.saver, go: function () { setSaver(true); }}, {t: 'LG\u2019s own', on: !saved.saver, go: function () { setSaver(false); }}]}] : [], saved.input || mayInput ? [{label: 'Show as an input', choices: [{t: 'On', on: !!saved.input, go: function () { setInput(true); }}, {t: 'Off', on: !saved.input, go: function () { setInput(false); }}]}] : []);
     }});
   }
   function pickList() {
@@ -482,7 +507,12 @@
     TV.takeHome(true, function (ok) {
       saved.home = ok; save(); refresh();
       note(ok ? 'Home, and closing an app, now bring you here' : 'The TV didn\u2019t allow it');
-    });
+    }, saved.saver);
+  }
+  function setSaver(on) {
+    saved.saver = on; save(); refresh();
+    TV.takeHome(true, function () {}, on);
+    note(on ? 'LG\u2019s screensaver setting decides how soon' : 'Other apps get LG\u2019s screensaver again');
   }
   var mayInput = false;
   if (!saved.input) TV.mayInput(function (ok) { mayInput = ok; });
@@ -645,6 +675,7 @@
 
   // MARK: The remote
   function key(code) {
+    if (leaveGuest()) return;
     var arrow = code >= 37 && code <= 40;
     if (code === 415 || code === 19 || code === 179) { if (Music.connected) Music.toggle().catch(trouble); return; }   // a remote's play and pause
     if (wake() && (arrow || code === 13 || code === 461 || code === 27)) {     // the first press only wakes it
@@ -675,11 +706,11 @@
   }
   document.addEventListener('keydown', function (e) { if ([13, 27, 37, 38, 39, 40, 461].indexOf(e.keyCode) >= 0) e.preventDefault(); key(e.keyCode); });
   var lastX = -1, lastY = -1;
-  document.addEventListener('mousemove', function (e) { if (Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) > 6) { lastX = e.clientX; lastY = e.clientY; wake(); } });
+  document.addEventListener('mousemove', function (e) { if (Math.abs(e.clientX - lastX) + Math.abs(e.clientY - lastY) > 6) { var first = lastX < 0; lastX = e.clientX; lastY = e.clientY; if (first && guest || leaveGuest()) return; wake(); } });
   document.addEventListener('wheel', function (e) { key(e.deltaY > 0 ? 40 : 38); });
   window.DRIFT = {key: key};
 
   drawApps(); focus.apps = startAt();
-  drawScene(); tick(); drawMusic(); weather(); load(); wake(); draw(); Music.begin();
-  if (saved.home) TV.takeHome(true, function (ok) { if (!ok) note('The TV stopped Drift from using the Home button'); });
+  drawScene(); tick(); drawMusic(); weather(); arrive(); draw(); Music.begin();
+  if (saved.home) TV.takeHome(true, function (ok) { if (!ok) note('The TV stopped Drift from using the Home button'); }, saved.saver);
 })();

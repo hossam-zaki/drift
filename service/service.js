@@ -187,6 +187,7 @@ service.register('returnHome', function (message) {
   if (message.activity) service.activityManager.complete(message.activity, {restart: true}, function () {});
   if (p.on !== true) {
     if (watch && !watch.app) stopWatch();
+    setSaver(false);
     service.call('luna://com.webos.service.activitymanager/cancel', {activityName: HOME_ACTIVITY}, function () {});
     message.respond({returnValue: true});
     return;
@@ -194,9 +195,68 @@ service.register('returnHome', function (message) {
 
   if (watch && watch.app) stopWatch();
   if (!watch) startWatch(p.clientKey, null);
+  if (typeof p.saver === 'boolean') setSaver(p.saver);
   if (p.hold) watch.held = true;
   if (watch.ready) message.respond({returnValue: true, clientKey: watch.key, times: times});
   else watch.waiting.push(message);
+});
+
+/*
+ * Drift as the screensaver of other apps. Before the TV starts its own it asks whoever has subscribed, and "no" holds it
+ * off: then Drift opens instead, and learns from `guest` which app to go back to. LG's setting decides how long that takes.
+ * The answer must come from the connection that subscribed, so both are made here.
+ */
+var POWER = 'luna://com.webos.service.tvpower/power/';
+var saver = {on: false, link: null, back: null, at: 0, log: []};
+var GUEST_MS = 15000;
+
+function setSaver(on) {
+  if (saver.on === on && !!saver.link === on) return;
+  saver.on = on;
+  if (saver.link) { try { saver.link.cancel(); } catch (e) {} saver.link = null; }
+  if (on) {
+    var link = saver.link = service.subscribe(POWER + 'registerScreenSaverRequest', {subscribe: true, clientName: SERVICE_ID});
+    link.on('response', function (m) {
+      var p = m.payload || {};
+      if (saver.link !== link) return;
+      if (p.returnValue === false) { note('refused ' + p.errorText); saver.link = null; return; }
+      if (p.timestamp !== undefined && (!p.state || p.state === 'Active')) onSaver(p.timestamp);
+    });
+  }
+  if (watch && !watch.app && watch.ready) keepAtPowerOn(watch.key);
+}
+
+function note(what) { saver.log.push(up() + ' ' + what); saver.log = saver.log.slice(-12); }
+
+/** Not over inputs and LG's own screens, nor over a music app, which could go quiet behind Drift. */
+function mayCover(app) {
+  return !!app && !/^com\.webos\.app\.(?!browser$)|^com\.palm\.|music|spotify|radio|tidal|deezer|pandora/i.test(app);
+}
+
+function onSaver(timestamp) {
+  var app = watch && !watch.app ? watch.front : null;
+  function answer(ack) {
+    note((ack ? 'LG over ' : 'Drift over ') + app);
+    service.call(POWER + 'responseScreenSaverRequest', {clientName: SERVICE_ID, ack: ack, timestamp: timestamp}, function (m) {
+      if (m.payload && m.payload.returnValue === false) note('answer refused ' + m.payload.errorText);
+    });
+  }
+  if (app === SELF) { answer(false); return; }     // Drift looks after the screen itself
+  if (!mayCover(app)) { answer(true); return; }
+  saver.back = app;
+  saver.at = Date.now();
+  service.call('luna://com.webos.applicationManager/launch', {id: SELF}, function (m) {
+    var ok = !!(m.payload && m.payload.returnValue);
+    if (!ok) saver.back = null;
+    answer(!ok);
+  });
+}
+
+/** Drift asks this when it comes to the front: the app it is covering, once, or null when it was simply opened. */
+service.register('guest', function (message) {
+  var app = saver.back && Date.now() - saver.at < GUEST_MS ? saver.back : null;
+  saver.back = null;
+  message.respond({returnValue: true, app: app, on: saver.on, listening: !!saver.link, log: saver.log});
 });
 
 function startWatch(clientKey, app) {
@@ -256,7 +316,7 @@ function keepAtPowerOn(clientKey) {
   service.call('luna://com.webos.service.activitymanager/create', {
     activity: {name: HOME_ACTIVITY, description: 'Drift: Home button', type: {persist: true, background: true},
       schedule: {interval: '5m'},
-      callback: {method: 'luna://' + SERVICE_ID + '/returnHome', params: {on: true, clientKey: clientKey}}},
+      callback: {method: 'luna://' + SERVICE_ID + '/returnHome', params: {on: true, clientKey: clientKey, saver: saver.on}}},
     start: true, replace: true
   }, function () {});
 }

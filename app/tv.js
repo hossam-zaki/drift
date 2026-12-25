@@ -39,7 +39,14 @@ var TV = (function () {
       luna('luna://com.webos.applicationManager/launch', {id: id}, function (r) { done(!!r); });
     },
     /** Home, or closing an app, brings Drift up in place of LG's home screen. The TV asks to allow it once; done(ok). */
-    takeHome: function (on, done) { if (real) home({on: on}, done); else done(true); },
+    takeHome: function (on, done, saver) { if (real) home({on: on, saver: !!saver}, done); else done(true); },
+    /** The app Drift is covering as its screensaver, or null. */
+    guest: function (done) {
+      if (!real) { done(null); return; }
+      var over = false, end = function (r) { if (!over) { over = true; done(r && r.app || null); } };
+      luna('luna://' + SELF + '.service/guest', {}, end);
+      setTimeout(end, 600);
+    },
     /** Lists Drift with HDMI and the other inputs: a TV that starts on its last input can then start on Drift. done(ok). */
     asInput: function (on, done) {
       if (!real) { done(true); return; }

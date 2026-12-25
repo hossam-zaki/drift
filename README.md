@@ -9,6 +9,7 @@
 - **Real HDR, made for OLED.** Thirteen 4K HDR10 scenes, 13 space photos and 30 famous paintings, or plain black. Mix any of them.
 - **It gets out of the way.** Names fade after 25 seconds, the small clock keeps moving, and after 10 minutes the picture goes black.
 - **The Home button opens it.** So does closing an app. LG's own home screen shows for a moment first, and stays one press away.
+- **It can be the screensaver in your other apps.** Pause something and walk away, and Drift appears instead of LG's screensaver. Any button takes you back.
 - **Spotify on the home screen.** Playlists, what's up next, and a Now Playing screen that takes its color from the album cover (needs Premium).
 - **A timer, and weather when it matters.** "Rain at 4 PM", not a wall of numbers.
 - **Everything is set on the TV.** Backgrounds, clock, timings, and which apps show, as a row or a list.
@@ -82,18 +83,33 @@ python3 renew.py 192.168.1.50
 | Back | One step back, then clears the screen |
 | Anything, while resting | Brings the names back. If music is playing, Pause is ready under OK |
 
-## Start the TV on Drift (experimental)
+## Start the TV on Drift
 
-After a full power-off, LG's home screen shows for about 40 seconds before Drift opens. Two things can help:
+The TV can turn on straight into Drift, without LG's home screen first. This works on the C6 above; [tell us](https://github.com/hossam-zaki/drift/issues/new?template=tv-report.yml) if it works on yours.
 
-- Turn on **Quick Start+** in the TV's settings, so the TV sleeps instead of shutting down.
-- Or list Drift as one of the TV's inputs, and set the TV to start on its last input instead of on LG's home screen. If you used HDMI last, the TV may start there instead:
+1. On your computer, list Drift as one of the TV's inputs:
 
-```bash
-python3 install.py 192.168.1.50 --input-on
-```
+   ```bash
+   python3 install.py 192.168.1.50 --input-on
+   ```
 
-`--input-off` undoes it.
+2. In the TV's settings, turn off opening LG's home screen at power-on, so the TV starts on its last input. Some TVs call this **Home Auto Launch**.
+3. Open Drift from the TV's list of inputs once.
+
+The TV starts on whatever you used last, so after a console it may start on HDMI instead. `--input-off` undoes step 1.
+
+Without this, after a full power-off LG's home screen shows for about 40 seconds before Drift opens. **Quick Start+** in the TV's settings may shorten that, because the TV sleeps instead of shutting down.
+
+## Drift as the screensaver in other apps
+
+1. In Drift's Settings, set **Home button opens** to **Drift**, then **Screensaver in apps** to **Drift**.
+2. In the TV's settings, choose how long LG's screensaver waits. Drift appears after that time instead.
+
+You see still pictures and a small clock, then a black screen after the time set in **Black screen after**. It uses stills, not HDR video, to leave the app underneath alone.
+
+- LG's own screensaver still covers HDMI inputs, live TV, LG's own screens and music apps.
+- An app can hold off every screensaver, and then Drift doesn't appear either.
+- Tried with YouTube, which came back where it was left. Other apps may reload.
 
 ## Spotify
 
@@ -139,6 +155,7 @@ What leaves your TV: requests to Spotify if you connect it, and to [open-meteo.c
 ## Credits
 
 - **[Free My TV](https://github.com/simbasjungles/free-my-tv)** (MIT): the packager, installer, renewal script and TV service come from it. The Home button service is danieldietzler's [pull request 652](https://github.com/simbasjungles/free-my-tv/pull/652). If you want films, series and picks on your home screen, use Free My TV.
+- **[webos-aerials](https://github.com/lfkdsk/webos-aerials)** (MIT): showed that an app can step in for LG's screensaver without root.
 - **[CleanFrame](https://github.com/nthnclrk/CleanFrame)**: the inspiration.
 - **Motion:** ESO/B. Tafreshi and ALMA (ESO/NAOJ/NRAO)/C. Malin, from [eso.org](https://www.eso.org/public/videos/), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changed: converted to HDR10, slowed slightly, trimmed, with fades added.
 - **Space and Art:** ESA/Webb, ESO and NASA; the Art Institute of Chicago, the Cleveland Museum of Art and The Met. Cropped and resized. Every picture, its credit and its source is in [PICTURES.md](PICTURES.md).
