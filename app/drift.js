@@ -12,10 +12,17 @@
   if (saved.mix.indexOf(saved.mode) < 0) saved.mix = [saved.mode];
   function save() { try { localStorage.setItem('drift', JSON.stringify(saved)); } catch (e) {} }
 
-  // MARK: The picture. Each mode is one HDR10 file holding all of its scenes, each fading from and to black, so the TV
-  // stays in HDR and nothing flashes between scenes.
-  // Pictures (space and art) are stills over the plain black file, drifting just as a scene does while music plays.
+  // MARK: The picture. One HDR10 file holds every scene, each fading from and to black, and ends in a stretch of plain
+  // black. It stays open for as long as Drift is in front: each time a video opens, the TV shows its HDR logo again.
+  // Pictures (space and art) are stills over the plain black part, drifting just as a scene does while music plays.
   var at = 0, playing = '', seeking = false;
+  var BLACK = SCENES.black.scenes[0];
+  function onBlack() { return pictures() || body.classList.contains('deep'); }
+  function blank() {      // stay in the black part, going round before it runs out
+    var t = video.currentTime;
+    if (t < BLACK.start || t > BLACK.end - 1) { seeking = true; video.currentTime = BLACK.start + 0.02; }
+    if (video.paused) video.play().catch(function () {});
+  }
   function pictures() { return !!SCENES[saved.mode].pictures; }
   function scenes() { return SCENES[saved.mode].scenes; }
   function staying() { return saved.hold || SCENES[saved.mode].stay; }   // black never wanders off by itself
@@ -33,20 +40,18 @@
     at = Math.min(saved.scene[saved.mode] || 0, m.scenes.length - 1);
     if (still || pictures()) drawStill(); else clearStill();
     describe();
-    if (still) { if (playing !== m.src) playing = ''; return; }        // the video waits until the music stops
+    if (still) { resume = null; return; }        // the video waits until the music stops
     if (body.classList.contains('deep')) return;
     if (playing !== m.src) {
       cover.className = '';
-      if (playing) resume = null;      // another mode was picked: start its scene from the top
       playing = m.src;
-      video.loop = pictures();
       video.src = m.src;
       video.load();
       return;
     }
-    video.loop = pictures();
-    go(at);
+    if (video.readyState) carryOn();      // otherwise it goes on as soon as the file has opened
   }
+  function carryOn() { var t = resume; resume = null; if (t === null) go(at); else go(at, t); }
   // Coming back from an app, the picture carries on from where it was, past the scene's fade from black.
   var resume = null;
   function go(i, t) {
@@ -56,7 +61,7 @@
     save();
     if (still || pictures()) drawStill();
     if (still) { describe(); return; }      // even a seek can take the sound away from the music
-    if (pictures()) { describe(); if (video.paused) video.play().catch(function () {}); return; }
+    if (pictures()) { describe(); blank(); return; }
     seeking = true;
     video.currentTime = t === undefined ? l[at].start + 0.02 : Math.max(l[at].start + 1.7, Math.min(t, l[at].end - 4));
     video.play().catch(function () {});
@@ -96,8 +101,8 @@
     if (!still) return;
     still = false; body.classList.remove('still');
     clearStill();
-    if (document.hidden || body.classList.contains('deep')) return;
-    if (playing) go(at); else load();
+    if (document.hidden) return;
+    if (!playing) load(); else if (onBlack()) blank(); else go(at);
   }
   setInterval(function () { if ((still || pictures()) && !document.hidden && !staying() && !body.classList.contains('deep') && Date.now() - stillSince > 60000) next(); }, 5000);
   function describe() {
@@ -110,18 +115,19 @@
     c.appendChild(b);
     c.appendChild(document.createTextNode(s.credit));
   }
-  video.addEventListener('loadedmetadata', function () { if (still) return; var t = resume; resume = null; if (t === null) go(at); else go(at, t); });
+  video.addEventListener('loadedmetadata', function () { if (!still) carryOn(); });
   video.addEventListener('seeked', function () { seeking = false; });
   video.addEventListener('playing', function () { cover.className = 'off'; });
   video.addEventListener('error', function () { cover.className = ''; if (video.getAttribute('src')) note('This TV couldn\u2019t play the background video'); });
-  video.addEventListener('ended', function () { if (still || pictures()) return; if (staying()) go(at); else next(); });
+  video.addEventListener('ended', function () { if (still) return; if (onBlack()) blank(); else if (staying()) go(at); else next(); });
   setInterval(function () {
-    if (still || pictures() || seeking || video.paused || !video.duration) return;
+    if (still || seeking || video.paused || !video.duration) return;
+    if (onBlack()) { blank(); return; }
     var l = scenes(), end = l[at].end, t = video.currentTime;
     if (t < end - 0.06) return;
     if (staying()) go(at);
-    else if (saved.mix.length > 1) next();
-    else if (at + 1 < l.length) { at++; saved.scene[saved.mode] = at; save(); describe(); }
+    else if (saved.mix.length > 1 || at + 1 === l.length) next();
+    else { at++; saved.scene[saved.mode] = at; save(); describe(); }
   }, 40);
 
   // The TV has one 4K decoder and the app being opened needs it, so let go of it whenever this screen isn't showing.
@@ -420,7 +426,7 @@
         {label: 'Layout', choices: choice('layout', [['row', 'Row'], ['list', 'List']])},
         {label: 'Start on', choices: choice('start', [['first', 'First app'], ['last', 'Last app used']])},
         {group: 'TV', label: 'Home button opens', choices: [{t: 'Drift', on: saved.home, go: function () { if (!saved.home) toggleHome(); }}, {t: 'LG home', on: !saved.home, go: function () { if (saved.home) toggleHome(); }}]}
-      ];
+      ].concat(saved.input || mayInput ? [{label: 'Show as an input', choices: [{t: 'On', on: !!saved.input, go: function () { setInput(true); }}, {t: 'Off', on: !saved.input, go: function () { setInput(false); }}]}] : []);
     }});
   }
   function pickList() {
@@ -476,6 +482,15 @@
     TV.takeHome(true, function (ok) {
       saved.home = ok; save(); refresh();
       note(ok ? 'Home, and closing an app, now bring you here' : 'The TV didn\u2019t allow it');
+    });
+  }
+  var mayInput = false;
+  if (!saved.input) TV.mayInput(function (ok) { mayInput = ok; });
+  function setInput(on) {
+    if (on === !!saved.input) return;
+    TV.asInput(on, function (ok) {
+      if (ok) { saved.input = on; save(); refresh(); }
+      note(!ok ? 'The TV didn\u2019t allow it' : on ? 'Drift is now in the TV\u2019s list of inputs' : 'Drift is no longer an input');
     });
   }
   function refresh() { if (row === 'page') fillPage(); }
@@ -620,7 +635,12 @@
     if (!body.classList.contains('idle')) rest();
     body.classList.add('deep');
     $('caption').className = '';
-    setTimeout(function () { if (body.classList.contains('deep')) letGo(); }, 4200);
+    // The video goes on under the black screen, in its own black part, so the TV has no reason to leave HDR.
+    setTimeout(function () {
+      if (!body.classList.contains('deep') || still || !playing || document.hidden) return;
+      if (!pictures() && !seeking) resume = video.currentTime;
+      blank();
+    }, 4200);
   }
 
   // MARK: The remote

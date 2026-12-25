@@ -1,7 +1,6 @@
 {
-  "from": "https://github.com/hossam-zaki/drift/releases/download/scenes-1/",
+  "from": "https://github.com/hossam-zaki/drift/releases/download/scenes-2/",
   "sha256": {
-    "moving.mp4": "c5c459a1efa330a49d64a27e842a2054538b559d9e1d8dd7490b1fd7d1f7e455",
-    "drift.mp4": "2624c94b8254380d56a0d8cd62ed9a5428026c95f615198061f1925cff0d5912"
+    "scenes.mp4": "8247cfc72addd90d34cd96170854a9b41ddbb7da2df4ce5aaf85332d41026315"
   }
 }

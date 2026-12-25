@@ -87,6 +87,8 @@ body[data-row=ask] #home,body[data-row=ask] #caption{opacity:0;transition:none}
 #ask button{font-size:46px;font-weight:500;padding:16px 0 22px;margin-right:78px;opacity:.6}
 #note{position:absolute;left:112px;top:76px;font-size:32px;opacity:0;transition:opacity .4s;text-shadow:0 0 14px #000}
 #note.show{opacity:1}
+body[data-row=page] #note{left:auto;right:360px;top:104px;opacity:0}
+body[data-row=page] #note.show{opacity:1}
 /* Clock styles */
 body[data-clock=bold] #home #time,body[data-clock=bold] #page #pclock,body[data-clock=bold] #np #nptime,body[data-clock=bold] #rest b{font-weight:700;letter-spacing:-.055em}
 body[data-clock=classic] #home #time,body[data-clock=classic] #page #pclock,body[data-clock=classic] #np #nptime,body[data-clock=classic] #rest b{font-family:ClassicClock,Albert;font-weight:400;letter-spacing:-.02em}

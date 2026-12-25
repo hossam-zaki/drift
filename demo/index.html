@@ -2,7 +2,11 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>Drift demo</title>
+<title>Drift: a calm home screen for LG TVs</title>
+<meta name="description" content="Try Drift in your browser: a calm, HDR home screen for LG OLED TVs. No ads, no root.">
+<meta property="og:title" content="Drift: a calm home screen for LG TVs">
+<meta property="og:description" content="A clock, your apps, Spotify and slow 4K skies. No ads, no root.">
+<meta property="og:image" content="https://hossam-zaki.github.io/drift/home.jpg">
 <meta name="viewport" content="width=device-width">
 <style>
 :root{color-scheme:dark}
@@ -16,17 +20,19 @@ button{font:inherit;color:inherit;background:#1d1b1f;border:0;border-radius:16px
 button:active{background:#38343b}
 #ok{border-radius:50%;background:#f4f1ec;color:#0b0a0c}
 #back{height:52px;padding:0 20px}
+a{color:#ffc46b}
 p{margin:0;padding:0 20px;text-align:center;color:#c9c4c0}
 </style>
 </head>
 <body>
-<div id="set"><iframe id="tv" src="/tv/index.html" title="The TV screen" allow="autoplay; encrypted-media"></iframe></div>
+<div id="set"><iframe id="tv" src="tv/index.html" title="The TV screen" allow="autoplay; encrypted-media"></iframe></div>
 <div id="row"><div id="pad">
 <span></span><button data-k="38" aria-label="Up">&#8593;</button><span></span>
 <button data-k="37" aria-label="Left">&#8592;</button><button data-k="13" id="ok">OK</button><button data-k="39" aria-label="Right">&#8594;</button>
 <span></span><button data-k="40" aria-label="Down">&#8595;</button><span></span>
 </div><button data-k="461" id="back">Back</button></div>
-<p>Use these buttons or your arrow keys, Return and Esc.</p>
+<p>Use these buttons or your arrow keys, Return and Esc. Press Down for Settings, Up for the music player.</p>
+<p>This is a preview with sample music, in ordinary color. On the TV it is 4K HDR. <a href="https://github.com/hossam-zaki/drift">Get Drift on GitHub</a></p>
 <script>
 {
 const tv=document.getElementById('tv'),set=document.getElementById('set');

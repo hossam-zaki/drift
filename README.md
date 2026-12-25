@@ -1,17 +1,18 @@
 # Drift
 
-A calm, HDR home screen for LG OLED TVs. A clock, your apps, and a slow 4K sky, a painting, or deep space. No ads, no rows of suggestions, no root.
+**A calm, HDR home screen for LG OLED TVs.** A clock, your apps, and a slow 4K sky, a painting, or deep space. No ads, no rows of suggestions, no root.
 
-![Drift's home screen: a clock and a row of app names over a sunrise at sea](docs/home.jpg)
+**[Try it in your browser](https://hossam-zaki.github.io/drift/)** · [Install](#install) · [Will it work on my TV?](#will-it-work-on-my-tv) · [Remove it](#remove-it)
 
-- **Motion, Skies, Space, Art or Black.** Thirteen 4K HDR10 scenes (night skies and sunsets filmed in Chile, slow pans across South African skies), 13 space photos and 30 famous paintings that drift slowly, or a plain black screen. Mix any of them and they take turns.
-- **Settings on the TV.** Press Down to choose backgrounds, clock style, timings, and which apps show, in what order, as a row or a list.
-- **Home opens Drift.** Turn it on once, and the Home button, closing an app and switching on the TV all lead here. LG's own home screen shows for a moment first, and you can still open it from Drift.
-- **Spotify on the home screen.** Your playlists, what is playing, what's up next, and pause under your thumb (needs Premium). The highlight takes its color from the album cover, a Now Playing screen appears while you rest, and one playlist can sit beside your apps.
-- **A kitchen timer.** The countdown sits by the clock, and it chimes at the end.
-- **Weather when it matters.** Beside the date: usually just what it's like outside, but "Rain at 4 PM", "Snow until 6 PM" or "Freezing by 9 PM" when that's coming in the next 12 hours. It isn't a source of weather warnings.
-- **Easy on an OLED.** Names fade after 25 seconds, the small clock moves every minute, and after 10 minutes untouched the picture goes black. Both times can be changed in Settings.
-- **Yours to change.** Plain HTML, CSS and JavaScript, with no build tools beyond Python.
+![Drift: the home screen, apps as a list, the music player, Now Playing, and resting](docs/preview.webp)
+
+- **Real HDR, made for OLED.** Thirteen 4K HDR10 scenes, 13 space photos and 30 famous paintings, or plain black. Mix any of them.
+- **It gets out of the way.** Names fade after 25 seconds, the small clock keeps moving, and after 10 minutes the picture goes black.
+- **The Home button opens it.** So does closing an app. LG's own home screen shows for a moment first, and stays one press away.
+- **Spotify on the home screen.** Playlists, what's up next, and a Now Playing screen that takes its color from the album cover (needs Premium).
+- **A timer, and weather when it matters.** "Rain at 4 PM", not a wall of numbers.
+- **Everything is set on the TV.** Backgrounds, clock, timings, and which apps show, as a row or a list.
+- **Nothing is tracked.** No accounts, no analytics, and one command removes it.
 
 | | |
 |---|---|
@@ -23,7 +24,11 @@ The screenshots are ordinary (SDR) pictures with sample music. On the TV the vid
 
 ## Will it work on my TV?
 
-Drift is made and tested on one set: an **LG C6 OLED (OLED55C6AUA) on webOS 26**. Other recent LG TVs may work, but nobody has tried. It is installed through LG's own Developer Mode, and changes nothing else on the TV.
+| TV | webOS | Result |
+|---|---|---|
+| LG C6 OLED (OLED55C6AUA) | 26 | Made and used on this one |
+
+Other recent LG TVs may work, but nobody has reported yet. **If you try it, [tell us how it went](https://github.com/hossam-zaki/drift/issues/new?template=tv-report.yml)**, good or bad, and your TV joins this table. Drift is installed through LG's own Developer Mode, and changes nothing else on the TV.
 
 ## Install
 
@@ -36,7 +41,15 @@ It takes about 15 minutes, once. You need a computer on the same Wi-Fi with Pyth
 3. Turn on **Dev Mode Status**. The TV restarts.
 4. Open Developer Mode again and turn on **Key Server**. Leave this screen up: it shows the TV's IP address and a passphrase.
 
-**On your computer**
+**The easy way: ask an AI assistant**
+
+Open [Claude Code](https://claude.com/claude-code), or another assistant that can run commands, and say:
+
+> Install Drift (github.com/hossam-zaki/drift) on my LG TV at 192.168.1.50. I live in Lisbon.
+
+Use your TV's address and your city. You type the TV's passphrase yourself.
+
+**Or by hand, on your computer**
 
 ```bash
 git clone https://github.com/hossam-zaki/drift.git
@@ -69,6 +82,19 @@ python3 renew.py 192.168.1.50
 | Back | One step back, then clears the screen |
 | Anything, while resting | Brings the names back. If music is playing, Pause is ready under OK |
 
+## Start the TV on Drift (experimental)
+
+After a full power-off, LG's home screen shows for about 40 seconds before Drift opens. Two things can help:
+
+- Turn on **Quick Start+** in the TV's settings, so the TV sleeps instead of shutting down.
+- Or list Drift as one of the TV's inputs, and set the TV to start on its last input instead of on LG's home screen. If you used HDMI last, the TV may start there instead:
+
+```bash
+python3 install.py 192.168.1.50 --input-on
+```
+
+`--input-off` undoes it.
+
 ## Spotify
 
 You need Premium, and your own free Spotify developer app, because Spotify limits how many people one app can serve.
@@ -94,9 +120,11 @@ python3 build.py
 python3 install.py 192.168.1.50
 ```
 
-To try Drift on your computer, run `node demo/serve.js` and open http://127.0.0.1:8765. HDR video needs a browser that plays HEVC, such as Safari, or Chrome on a recent Mac.
+To work on Drift on your computer, run `node demo/serve.js` and open http://127.0.0.1:8765. HDR video needs a browser that plays HEVC, such as Safari, or Chrome on a recent Mac.
 
-To remove Drift:
+## Remove it
+
+In Drift, set **Home button opens** back to **LG home**. Then:
 
 ```bash
 python3 install.py 192.168.1.50 --uninstall

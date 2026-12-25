@@ -40,6 +40,20 @@ var TV = (function () {
     },
     /** Home, or closing an app, brings Drift up in place of LG's home screen. The TV asks to allow it once; done(ok). */
     takeHome: function (on, done) { if (real) home({on: on}, done); else done(true); },
+    /** Lists Drift with HDMI and the other inputs: a TV that starts on its last input can then start on Drift. done(ok). */
+    asInput: function (on, done) {
+      if (!real) { done(true); return; }
+      if (on) luna('luna://com.webos.service.eim/addDevice', {appId: SELF, pigImage: '', mvpdIcon: '', type: 'MVPD_IP', showPopup: false, label: 'Drift'}, function (r) { done(!!r); });
+      else luna('luna://com.webos.service.eim/deleteDevice', {appId: SELF}, function (r) { done(!!r); });
+    },
+    /** Whether this TV lets Drift add itself as an input; newer ones keep that for LG's partners. Taking Drift off the list, where it isn't, changes nothing. */
+    mayInput: function (done) {
+      if (!real) { done(false); return; }
+      var b = new window.PalmServiceBridge(), over = false;
+      held.push(b);
+      b.onservicecallback = function (m) { if (over) return; over = true; held.splice(held.indexOf(b), 1); done(!/denied|not permitted|permission/i.test(m)); };
+      b.call('luna://com.webos.service.eim/deleteDevice', JSON.stringify({appId: SELF}));
+    },
     /** The apps on this TV, [{id, name}], or null. It asks to allow it if Home hasn't been turned on. */
     apps: function (done) {
       if (!real) { done([['Disney+', 'demo.disney'], ['Hulu', 'demo.hulu'], ['Max', 'demo.max'], ['Plex', 'demo.plex'], ['Twitch', 'demo.twitch'], ['Web Browser', 'demo.web']].map(function (a) { return {name: a[0], id: a[1]}; })); return; }

@@ -3,6 +3,8 @@
 
     python3 install.py 192.168.1.50              # install or update, then open it
     python3 install.py 192.168.1.50 --uninstall  # remove it
+    python3 install.py 192.168.1.50 --input-on   # list Drift with HDMI, so a TV set to start on its last input can start on it
+    python3 install.py 192.168.1.50 --input-off  # take it off that list
     python3 install.py 192.168.1.50 --show       # the passphrase shows as it's typed, and can be pasted
 
 Before the first install, on the TV: install "Developer Mode" from the LG Content Store, sign in with a free LG
@@ -152,7 +154,7 @@ def ssh(ip, key, command, data=None, tty=False):
     return subprocess.run(args, input=data, capture_output=True, text=data is None)
 
 
-def luna(ip, key, uri, payload, replies=1, wait=20):
+def luna(ip, key, uri, payload, replies=1, wait=20, until=None):
     # luna-send-pub prints nothing without a terminal (-tt), and the installer streams several replies.
     # Older webOS ships BusyBox before 1.30, whose timeout only takes -t SECS.
     # Some (webOS 6) refuse the terminal; there -i streams the replies without one, until the timeout.
@@ -160,8 +162,40 @@ def luna(ip, key, uri, payload, replies=1, wait=20):
     message = "%s '%s'" % (uri, json.dumps(payload, separators=(',', ':')))
     out = ssh(ip, key, timeout + '$T luna-send-pub -n %d %s' % (replies, message), tty=True).stdout or ''
     if not out.strip():
-        out = ssh(ip, key, timeout + '$T luna-send-pub -i %s </dev/null' % message).stdout or ''
+        # -i never ends by itself: stop at the first whole reply, or at the one that matches `until`.
+        args = ['ssh'] + SSH_OPTS + ['-i', key, 'prisoner@' + ip, timeout + '$T luna-send-pub -i %s </dev/null' % message]
+        p = subprocess.Popen(args, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, stdin=subprocess.DEVNULL)
+        data = b''
+        while True:
+            chunk = os.read(p.stdout.fileno(), 65536)
+            if not chunk:
+                break
+            data += chunk
+            out = data.decode('utf-8', 'replace')
+            if re.search(until, out) if until else whole(out):
+                p.terminate()
+                break
+        p.wait()
     return out
+
+
+def whole(text):
+    try:
+        json.JSONDecoder().raw_decode(text.strip())
+        return True
+    except ValueError:
+        return False
+
+
+def as_input(ip, key, on):
+    """The TV lets this tool, not the app itself, change its list of inputs."""
+    out = luna(ip, key, 'luna://com.webos.service.eim/' + ('addDevice' if on else 'deleteDevice'),
+               {'appId': APP_ID, 'pigImage': '', 'mvpdIcon': ''} if on else {'appId': APP_ID})
+    return re.search(r'"returnValue":\s*true', out) is not None, out.strip()
+
+
+def is_input(ip, key):
+    return '"appId": "%s"' % APP_ID in re.sub(r'"appId":\s*', '"appId": ', luna(ip, key, 'luna://com.webos.service.eim/getAllInputStatus', {}))
 
 
 def main():
@@ -173,7 +207,14 @@ def main():
         sys.exit('OpenSSH (ssh and ssh-keygen) is needed.')
     key = fetch_key(ip)
 
+    if '--input-on' in sys.argv or '--input-off' in sys.argv:
+        on = '--input-on' in sys.argv
+        ok, said = as_input(ip, key, on)
+        print(('Drift is now one of the TV\'s inputs.' if on else 'Drift is no longer an input.') if ok else 'The TV said: ' + said)
+        return
+
     if '--uninstall' in sys.argv:
+        as_input(ip, key, False)
         out = luna(ip, key, 'luna://com.webos.appInstallService/dev/remove', {'id': APP_ID}, replies=3, wait=30)
         print('Removed.' if '"returnValue":true' in out else 'The TV said: ' + out.strip())
         return
@@ -190,13 +231,16 @@ def main():
             sys.exit('The TV answered with another SSH identity than the one saved for %s. If Developer Mode was set up '
                      'again on the TV, delete %s and try again.' % (ip, KNOWN_HOSTS))
         sys.exit('Couldn\'t copy it: %s\nIs Developer Mode still on? If the key changed, delete %s and try again.' % (err.strip(), key))
+    kept = is_input(ip, key)
     print('Installing ...')
     out = luna(ip, key, 'luna://com.webos.appInstallService/dev/install', {'id': APP_ID, 'ipkUrl': TEMP, 'subscribe': True},
-               replies=60, wait=240)
-    if '"state":"installed"' not in out:
+               replies=60, wait=240, until=r'"state":\s*"(installed|install failed|failed)"|"returnValue":\s*false')
+    if not re.search(r'"state":\s*"installed"', out):
         sys.exit('The TV didn\'t finish installing. It said:\n' + out.strip())
     ssh(ip, key, 'rm -f ' + TEMP)
     luna(ip, key, 'luna://com.webos.applicationManager/launch', {'id': APP_ID})
+    if kept and not is_input(ip, key):
+        as_input(ip, key, True)
     print('Installed and open on the TV.')
     print('To find it again: press Home; Drift is in the app row. Hold OK on it there to move it to the front.')
     print('Developer Mode lasts about 40 days: open the Developer Mode app now and then and press EXTEND.')

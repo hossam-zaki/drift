@@ -152,9 +152,12 @@ var SETTLE_MS = 3000;
 var OPENS_MAX = 5;
 var OPENS_WINDOW_MS = 30000;
 var RECONNECT_MS = 5000;
-var CONNECT_TRIES = 12;
+var QUICK_MS = 500, QUICK_TRIES = 20;   // just after power-on the API may not answer yet: Drift is waiting on it
+var CONNECT_TRIES = 30;
 
 var watch = null;
+var times = {helper: up()};   // seconds after the TV started: this helper, its first answer from the API, Drift opened
+function up() { return Math.round(require('os').uptime() * 10) / 10; }
 var tvSendsUpdates = false;
 
 /** {ask, clientKey}: may it read the app in front? {appId, clientKey}: watches that app. {}: stops. */
@@ -192,7 +195,7 @@ service.register('returnHome', function (message) {
   if (watch && watch.app) stopWatch();
   if (!watch) startWatch(p.clientKey, null);
   if (p.hold) watch.held = true;
-  if (watch.ready) message.respond({returnValue: true, clientKey: watch.key});
+  if (watch.ready) message.respond({returnValue: true, clientKey: watch.key, times: times});
   else watch.waiting.push(message);
 });
 
@@ -237,15 +240,16 @@ function connectWatch(w) {
         giveUp(w, {returnValue: false, errorText: 'No answer from the remote control API'});
         return;
       }
-      setTimeout(function () { if (watch === w) connectWatch(w); }, RECONNECT_MS);
+      setTimeout(function () { if (watch === w) connectWatch(w); }, !w.ready && w.tries <= QUICK_TRIES ? QUICK_MS : RECONNECT_MS);
     }
   });
 }
 
 function onReady(w) {
   w.ready = true;
+  if (!times.ready) { times.ready = up(); times.tries = w.tries; }
   if (!w.app) keepAtPowerOn(w.key);
-  answerWaiting(w, {returnValue: true, clientKey: w.key});
+  answerWaiting(w, {returnValue: true, clientKey: w.key, times: times});
 }
 
 function keepAtPowerOn(clientKey) {
@@ -288,6 +292,7 @@ function onForeground(w, app) {
   w.seen = true;
   w.openedAt = Date.now();
   w.opens.push(w.openedAt);
+  if (!times.opened) times.opened = up();
   service.call('luna://com.webos.applicationManager/launch', {id: SELF}, function () {});
 }
 

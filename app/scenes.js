@@ -1,8 +1,8 @@
-// Where each scene sits in its file. `stay` keeps a mode on one scene until you pick another. `pictures` are stills that
-// drift, over the plain black video, which keeps the TV in HDR and its own screen saver away.
+// Where each scene sits in the one video they all share. `stay` keeps a mode on one scene until you pick another. `pictures` are stills that
+// drift, over the plain black part at the end, which keeps the TV in HDR.
 var SCENES = {
   "moving": {
-    "src": "media/moving.mp4",
+    "src": "media/scenes.mp4",
     "scenes": [
       {
         "name": "Milky Way over the Atacama",
@@ -49,61 +49,61 @@ var SCENES = {
     ]
   },
   "drift": {
-    "src": "media/drift.mp4",
+    "src": "media/scenes.mp4",
     "scenes": [
       {
         "name": "Sunset at Sea Point, Cape Town",
         "credit": "Greg Zaal, Rico Cilliers, Poly Haven",
-        "start": 0.0,
-        "end": 24.0,
+        "start": 109.417,
+        "end": 133.417,
         "glow": "#ff7a45"
       },
       {
         "name": "Above the clouds, Cape Peninsula",
         "credit": "Greg Zaal, Rico Cilliers, Poly Haven",
-        "start": 24.0,
-        "end": 48.0,
+        "start": 133.417,
+        "end": 157.417,
         "glow": "#ffd27a"
       },
       {
         "name": "Dawn near Golden Gate, South Africa",
         "credit": "Greg Zaal, Poly Haven",
-        "start": 48.0,
-        "end": 72.0,
+        "start": 157.417,
+        "end": 181.417,
         "glow": "#ff8a5c"
       },
       {
         "name": "Sunrise at Umhlanga, South Africa",
         "credit": "Greg Zaal, Poly Haven",
-        "start": 72.0,
-        "end": 96.0,
+        "start": 181.417,
+        "end": 205.417,
         "glow": "#ffb04d"
       },
       {
         "name": "Lakeside sunrise, South Africa",
         "credit": "Greg Zaal, Jarod Guest, Poly Haven",
-        "start": 96.0,
-        "end": 120.0,
+        "start": 205.417,
+        "end": 229.417,
         "glow": "#ffb35c"
       },
       {
         "name": "Dusk at Qwantani, South Africa",
         "credit": "Greg Zaal, Jarod Guest, Poly Haven",
-        "start": 120.0,
-        "end": 144.0,
+        "start": 229.417,
+        "end": 253.417,
         "glow": "#f0907a"
       },
       {
         "name": "Mountain dawn, South Africa",
         "credit": "Greg Zaal, Poly Haven",
-        "start": 144.0,
-        "end": 168.0,
+        "start": 253.417,
+        "end": 277.417,
         "glow": "#f3a0b8"
       }
     ]
   },
   "space": {
-    "src": "media/black.mp4",
+    "src": "media/scenes.mp4",
     "pictures": true,
     "scenes": [
       {
@@ -187,7 +187,7 @@ var SCENES = {
     ]
   },
   "art": {
-    "src": "media/black.mp4",
+    "src": "media/scenes.mp4",
     "pictures": true,
     "scenes": [
       {
@@ -373,13 +373,13 @@ var SCENES = {
     ]
   },
   "black": {
-    "src": "media/black.mp4",
+    "src": "media/scenes.mp4",
     "scenes": [
       {
         "name": "",
         "credit": "",
-        "start": 0.0,
-        "end": 10.0,
+        "start": 277.417,
+        "end": 396.917,
         "glow": "#f4f1ec"
       }
     ],

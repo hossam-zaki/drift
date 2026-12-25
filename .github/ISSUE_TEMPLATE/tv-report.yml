@@ -1,0 +1,27 @@
+name: It works (or doesn't) on my TV
+description: Tell others which TVs Drift runs on. Good news counts too.
+title: "TV report: "
+labels: [tv-report]
+body:
+  - type: input
+    id: model
+    attributes: {label: TV model, description: "On the TV, look in Settings, Support, TV Information. For example OLED55C6AUA", placeholder: OLED55C6AUA}
+    validations: {required: true}
+  - type: input
+    id: webos
+    attributes: {label: webOS version, description: On the same page, placeholder: webOS 26}
+    validations: {required: true}
+  - type: checkboxes
+    id: works
+    attributes:
+      label: What works?
+      options:
+        - label: Drift installs and opens
+        - label: The background video plays smoothly
+        - label: The TV shows its HDR logo when Drift opens
+        - label: The Home button opens Drift
+        - label: Apps open, and closing one comes back to Drift
+        - label: Spotify plays on the TV
+  - type: textarea
+    id: notes
+    attributes: {label: Anything else?, description: "What went wrong, or what you would change. Please leave out your TV's address, your passphrase and anything from spotify-login.js."}

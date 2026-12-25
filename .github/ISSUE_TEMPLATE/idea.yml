@@ -1,0 +1,8 @@
+name: An idea
+description: Something you'd like Drift to do
+labels: [idea]
+body:
+  - type: textarea
+    id: idea
+    attributes: {label: What would you like?, description: "What would you be doing on the TV when you'd want it?"}
+    validations: {required: true}

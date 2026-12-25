@@ -1,6 +1,6 @@
 {
   "id": "tv.drift.home",
-  "version": "1.6.2",
+  "version": "1.6.5",
   "vendor": "Hossam",
   "type": "web",
   "main": "index.html",
@@ -12,9 +12,11 @@
   "bgColor": "#000000",
   "resolution": "1920x1080",
   "handlesRelaunch": false,
+  "supportGIP": true,
   "disableBackHistoryAPI": true,
   "requiredPermissions": [
     "applications",
-    "applications.launcher"
+    "applications.launcher",
+    "devices"
   ]
 }

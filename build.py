@@ -73,16 +73,17 @@ def videos():
             os.remove(part)
             raise SystemExit(name + ' did not arrive intact. Try again.')
         os.replace(part, path)
+    return wanted['sha256']      # an older version's videos may still be in the folder: leave them out
 
 
 def build():
-    videos()
+    wanted = videos()
     info = json.loads(read(os.path.join(ROOT, 'appinfo.json')))
     app_id, version, service_id = info['id'], info['version'], info['id'] + '.service'
     files = {name: read(os.path.join(ROOT, name)) for name in ('appinfo.json', 'icon.png', 'largeIcon.png', 'splash.png')}
     for folder, _, names in os.walk(os.path.join(ROOT, 'app')):
         for name in names:
-            if not name.startswith('.') and not name.endswith('.part'):
+            if not name.startswith('.') and not name.endswith('.part') and (not name.endswith('.mp4') or name in wanted):
                 path = os.path.join(folder, name)
                 files[os.path.relpath(path, os.path.join(ROOT, 'app')).replace(os.sep, '/')] = read(path)
     dumps = lambda x: json.dumps(x, indent=2).encode('utf-8')

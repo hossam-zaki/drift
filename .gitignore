@@ -3,8 +3,9 @@ my-settings.js
 spotify-login.js
 *.ipk
 # Too big for git: build.py downloads them
-app/media/moving.mp4
-app/media/drift.mp4
+app/media/*.mp4
+# The web demo, made by demo/site.py
+site/
 *.part
 __pycache__/
 .DS_Store
